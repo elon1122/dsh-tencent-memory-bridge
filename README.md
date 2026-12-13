@@ -1,5 +1,7 @@
 # dsh-tencent-memory-bridge
 
+![记忆桥：让 DeepSeek Harness 接上 TencentDB Agent Memory](bridge-cover.png)
+
 [TencentDB Agent Memory](https://github.com/TencentCloud/TencentDB-Agent-Memory)（腾讯云数据库团队开源的分层记忆服务）让 AI 真正记住你：分层记忆、越用越懂，官方实测长任务 token 最高省 61%。
 
 可官方只给了 OpenClaw 和 Hermes 的插件。DeepSeek Harness（DSH）用户一直在门外。
