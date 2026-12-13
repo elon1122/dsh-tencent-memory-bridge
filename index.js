@@ -130,6 +130,33 @@ export default function apply(ctx, config = {}) {
       req.end();
     });
 
+  /** 网关没连上时的引导提示：只提示一次，不抛错、不影响 DSH。 */
+  const warnGatewayMissing = () => {
+    log('连不上记忆网关，捕获/召回暂不可用。请先按官方指南装好 TencentDB Agent Memory 并启动网关（默认 127.0.0.1:8420）：https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/main/INSTALL_CN.md');
+  };
+
+  /** 启动自检：GET /health 探一次网关，连不上就打一行安装引导。 */
+  let healthChecked = false;
+  const checkGateway = () => {
+    if (healthChecked) return;
+    healthChecked = true;
+    try {
+      const url = new URL(`${baseUrl}/health`);
+      const req = httpRequest(
+        { hostname: url.hostname, port: url.port, path: url.pathname, method: 'GET' },
+        (res) => {
+          res.resume();
+          if (!(res.statusCode >= 200 && res.statusCode < 400)) warnGatewayMissing();
+        },
+      );
+      req.setTimeout(CAPTURE_TIMEOUT_MS, () => req.destroy(new Error('timeout')));
+      req.on('error', () => warnGatewayMissing());
+      req.end();
+    } catch {
+      warnGatewayMissing();
+    }
+  };
+
   /** 捕获一条用户消息：先尝试召回，再等助手消息配成对写入。命中不影响主流程。 */
   const capturePair = (sessionId, user, assistant) => {
     post('/v2/conversation/add', {
@@ -227,7 +254,8 @@ export default function apply(ctx, config = {}) {
     }
   };
 
-  // 已有 agent（插件热加载时不会重发 agent/created）
+  // 启动自检 + 已有 agent（插件热加载时不会重发 agent/created）
+  checkGateway();
   try {
     for (const agent of ctx.agents.list()) ensure(agent);
   } catch (error) {
