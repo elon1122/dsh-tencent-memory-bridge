@@ -1,10 +1,20 @@
 # dsh-tencent-memory-bridge
 
-[TencentDB Agent Memory](https://github.com/TencentCloud/TencentDB-Agent-Memory)（腾讯云数据库团队开源的分层记忆服务）官方只支持 OpenClaw 与 Hermes，DeepSeek Harness（DSH）用户一直用不上。这个桥就是补这个空档——一个文件、不改官方代码，让 DSH 也能接上它。
+[TencentDB Agent Memory](https://github.com/TencentCloud/TencentDB-Agent-Memory)（腾讯云数据库团队开源的分层记忆服务）让 AI 真正记住你：分层记忆、越用越懂，官方实测长任务 token 最高省 61%。
 
-- **捕获**：每条用户/助手消息成对写入网关 `/v2/conversation/add`，由网关侧自动提炼成记忆。
-- **召回**：收到用户消息时查 `/v2/atomic/search`，结果缓存在内存，注入下一轮提示词。
-- **零依赖**：纯 Node.js，不 import 任何第三方包。
+可官方只给了 OpenClaw 和 Hermes 的插件。DeepSeek Harness（DSH）用户一直在门外。
+
+这个桥，就是把门推开。一个文件、零依赖、官方代码一行不动。
+
+> ### ⚠️ 先装这个
+> 本桥**不自带**记忆服务，也不会替你安装。请先按[官方安装指南](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/main/INSTALL_CN.md)把 TencentDB Agent Memory 装好、让网关跑起来（默认 `127.0.0.1:8420`），再装本桥。
+>
+> 没装记忆服务，光装桥是连不上的——桥只负责把 DSH 接过去。网关没连上时，桥会在日志里提示一次，不影响 DSH 正常使用。
+
+装好之后，它替你干两件事：
+
+- **捕获**：每条用户/助手消息成对写入网关 `/v2/conversation/add`，由网关自动提炼成记忆。
+- **召回**：收到用户消息时查 `/v2/atomic/search`，结果注入下一轮提示词——背景不用重讲。
 
 > ⚠️ 免责声明：这是**个人非官方**项目，与腾讯云、DeepSeek 官方无关。请只连接你自己的记忆网关与账号，凭据自备、各连各的库。作者不对数据内容承担任何责任。
 
@@ -14,7 +24,7 @@
 
 | 字段 | 说明 | 默认值 |
 | --- | --- | --- |
-| `baseUrl` | TencentDB Agent Memory 网关地址 | `http://127.0.0.1:8420` |
+| `baseUrl` | 网关地址 | `http://127.0.0.1:8420` |
 | `token` | Bearer 令牌；留空则不带 `Authorization` 头 | 空 |
 | `serviceId` | 网关服务标识（`x-tdai-service-id` 头） | `dsh-standard` |
 | `dataDir` | 记忆数据目录，用于读 `persona.md` 注入画像；留空则不注入 | 空 |
