@@ -1,7 +1,7 @@
 /**
  * dsh-tencent-memory-bridge
  *
- * 把 DSH 会话接到「腾讯记忆」网关：
+ * 把 DSH 会话接到 TencentDB Agent Memory 网关：
  *   1. 捕获：用户/助手消息成对写入网关 /v2/conversation/add。
  *   2. 召回：收到用户消息时查 /v2/atomic/search，结果注入下一轮提示词。
  *
@@ -45,7 +45,7 @@ const textOfEventData = (data) => {
 const truncate = (text, max) => (text.length <= max ? text : `${text.slice(0, max)}…`);
 
 /**
- * 把腾讯记忆导航段里的相对路径改成绝对路径。
+ * 把记忆导航段里的相对路径改成绝对路径。
  *
  * 为什么必须改：原厂（TencentDB-Agent-Memory）生成 persona.md 时写的是
  *   `### Path: scene_blocks/xxx.md`
@@ -54,7 +54,7 @@ const truncate = (text, max) => (text.length <= max ? text : `${text.slice(0, ma
  * 于是在早已下线的本地旧记忆目录上
  * 反复 not found。
  *
- * 做法：只把 `scene_blocks/` 开头的相对路径补成腾讯记忆的真实数据目录，
+ * 做法：只把 `scene_blocks/` 开头的相对路径补成记忆的真实数据目录，
  * 其余内容一字不动。改完仍满足原厂页脚那句「绝对路径」，模型可直接 read。
  * 原厂程序一行不改，只在我们自己这层桥里做路径矫正。
  */
@@ -159,7 +159,7 @@ export default function apply(ctx, config = {}) {
           if (content !== '') lines.push(`- ${content}`);
         }
         if (lines.length === 0) return;
-        stateOf(sessionId).recall = `【腾讯记忆召回】以下是与本轮问题相关的长期记忆：\n${lines.join('\n')}`;
+        stateOf(sessionId).recall = `【记忆召回】以下是与本轮问题相关的长期记忆：\n${lines.join('\n')}`;
       })
       .catch((error) => log(`召回失败：${error?.message ?? String(error)}`));
   };
@@ -188,7 +188,7 @@ export default function apply(ctx, config = {}) {
         text: () => {
           try {
             const parts = [];
-            // 画像层（L4）：从腾讯记忆数据目录读 persona.md，带标记注入。
+            // 画像层（L4）：从记忆数据目录读 persona.md，带标记注入。
             if (personaPath !== '') {
               try {
                 const persona = readFileSync(personaPath, 'utf8').trim();
@@ -198,7 +198,7 @@ export default function apply(ctx, config = {}) {
                   const withHint = fixed.includes('### Path: ')
                     ? `${fixed}${SCENE_FOOTER_HINT}`
                     : fixed;
-                  parts.push(`【腾讯记忆·画像】以下是关于你的长期画像：\n${withHint}`);
+                  parts.push(`【记忆·画像】以下是关于你的长期画像：\n${withHint}`);
                 }
               } catch {
                 /* 画像文件不存在或读失败，不影响召回 */
