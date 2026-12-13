@@ -1,12 +1,12 @@
 # dsh-tencent-memory-bridge
 
-把 [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/DeepSeek-Harness) 的会话接到「腾讯记忆」网关。
+[TencentDB Agent Memory](https://github.com/TencentCloud/TencentDB-Agent-Memory)（腾讯云数据库团队开源的分层记忆服务）官方只支持 OpenClaw 与 Hermes，DeepSeek Harness（DSH）用户一直用不上。这个桥就是补这个空档——一个文件、不改官方代码，让 DSH 也能接上它。
 
 - **捕获**：每条用户/助手消息成对写入网关 `/v2/conversation/add`，由网关侧自动提炼成记忆。
 - **召回**：收到用户消息时查 `/v2/atomic/search`，结果缓存在内存，注入下一轮提示词。
 - **零依赖**：纯 Node.js，不 import 任何第三方包。
 
-> ⚠️ 免责声明：这是**个人非官方**项目，与腾讯、DeepSeek 官方无关。请只连接你自己的记忆网关与账号，凭据自备、各连各的库。作者不对数据内容承担任何责任。
+> ⚠️ 免责声明：这是**个人非官方**项目，与腾讯云、DeepSeek 官方无关。请只连接你自己的记忆网关与账号，凭据自备、各连各的库。作者不对数据内容承担任何责任。
 
 ## 配置
 
@@ -14,7 +14,7 @@
 
 | 字段 | 说明 | 默认值 |
 | --- | --- | --- |
-| `baseUrl` | 腾讯记忆网关地址 | `http://127.0.0.1:8420` |
+| `baseUrl` | TencentDB Agent Memory 网关地址 | `http://127.0.0.1:8420` |
 | `token` | Bearer 令牌；留空则不带 `Authorization` 头 | 空 |
 | `serviceId` | 网关服务标识（`x-tdai-service-id` 头） | `dsh-standard` |
 | `dataDir` | 记忆数据目录，用于读 `persona.md` 注入画像；留空则不注入 | 空 |
