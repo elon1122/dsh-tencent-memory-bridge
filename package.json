@@ -1,0 +1,12 @@
+{
+  "name": "dsh-tencent-memory-bridge",
+  "version": "1.0.0",
+  "description": "把 DeepSeek Harness (DSH) 会话接到腾讯记忆网关：捕获对话 + 按需召回注入。零依赖。",
+  "type": "module",
+  "main": "./index.js",
+  "exports": { ".": "./index.js" },
+  "files": ["index.js", "README.md", "LICENSE"],
+  "keywords": ["dsh", "tencent-memory", "memory", "bridge", "plugin"],
+  "license": "MIT",
+  "author": ""
+}
